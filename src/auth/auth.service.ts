@@ -1,13 +1,16 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
-
+import { AppLogger } from '../logger/app.logger';
 @Injectable()
 export class AuthService {
-  constructor(private usersService: UsersService) {}
-
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly logger: AppLogger,
+  ) {}
   async register(email: string, password: string) {
     const hashed = await bcrypt.hash(password, 10);
+    this.logger.custom('USER_REGISTER', { email });
     return this.usersService.create(email, hashed);
   }
 
